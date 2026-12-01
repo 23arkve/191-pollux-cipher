@@ -26,6 +26,15 @@ def get_plaintext():
             return text
         print("Plaintext cannot be empty. Please try again.")
 
+# ask for ciphertext until the user enters something non empty
+def get_ciphertext():
+    while True:
+        print("Enter the ciphertext to decode:")
+        text = input("> ").strip()
+        if text:
+            return text
+        print("Ciphertext cannot be empty. Please try again.")
+
 # catch ctrl+c or ctrl+d so the program can exit
 try:
     print("Welcome to the Pollux Cipher Program!\n")
@@ -72,9 +81,19 @@ try:
             elif mode == "D":
                 print("\nPollux Cipher Decoder\n")
 
-                print("Enter the ciphertext to decode:")
-                cipherText = input("> ").strip()
-                plainText = decode_pollux(cipherText)
+                used_chars = set()
+                dashKey = get_key("Enter character replacement for '-' (dashes):", used_chars)
+                dotKey = get_key("Enter character replacement for '.' (dots):", used_chars)
+                spaceKey = get_key("Enter character replacement for ' ' (spaces):", used_chars)
+
+                # decode ciphertext and reprompt if it contains unknown characters or invalid morse
+                while True:
+                    cipherText = get_ciphertext()
+                    try:
+                        plainText = decode_pollux(cipherText, dashKey, dotKey, spaceKey)
+                        break
+                    except ValueError as e:
+                        print(f"Error: {e}")
                 print(f"Decoded plaintext: {plainText}")
             break
         print("Invalid mode.")

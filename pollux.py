@@ -46,10 +46,52 @@ def encode_pollux(plainText, dashKey, dotKey, spaceKey):
                 cipherText += random.choice(spaceList)
     return cipherText
 
-def decode_pollux(cipherText):
-    # TODO: implement decoding logic
+def decode_pollux(cipherText, dashKey, dotKey, spaceKey):
+    # clean keys for dashes, dots, and spaces
+    dashList = clean_key(dashKey)
+    dotList = clean_key(dotKey)
+    spaceList = clean_key(spaceKey)
 
-    plainText = 'test1'
+    # make sure none of the keys are empty
+    if not dashList or not dotList or not spaceList:
+        raise ValueError("Keys cannot be empty.")
+
+    # make sure no character is shared between keys
+    if (
+        set(dashList) & set(dotList)
+        or set(dashList) & set(spaceList)
+        or set(dotList) & set(spaceList)
+    ):
+        raise ValueError("Keys cannot share the same characters.")
+
+    if not cipherText:
+        raise ValueError("Ciphertext cannot be empty.")
+
+    # 1st substitution: decode ciphertext back to morse code using keys
+    morseText = ""
+    for char in cipherText:
+        if char in dashList:
+            morseText += '-'
+        elif char in dotList:
+            morseText += '.'
+        elif char in spaceList:
+            morseText += 'x'
+        else:
+            raise ValueError(f"Ciphertext contains character '{char}' not found in any key.")
+
+    # replace word spaces ('xx') first so they become ' / ' before letter spaces ('x') become ' '
+    morseText = morseText.replace('xx', ' / ').replace('x', ' ')
+
+    # 2nd substitution: decode the morse code to plaintext
+    plainText = decode(morseText, language='english')
+
+    # catch invalid morse sequences that morsecodepy turns into '*'
+    if '*' in plainText:
+        raise ValueError("Ciphertext decoded to invalid Morse code. Check your keys or ciphertext.")
+
+    if not plainText.strip():
+        raise ValueError("Ciphertext decoded to empty plaintext. Check your keys or ciphertext.")
+
     return plainText
 
 def generate_random_keys():
