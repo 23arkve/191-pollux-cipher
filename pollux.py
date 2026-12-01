@@ -1,5 +1,5 @@
 from MorseCodePy import encode, decode
-import random
+import random, string
 
 def clean_key(key):
     # Replace spaces and commas with empty string and convert to list
@@ -33,3 +33,8 @@ def decode_pollux(cipherText):
 
     plainText = 'test1'
     return plainText
+
+def generate_random_keys():
+    # use uppercase letters and digits, picking 10 unique characters
+    characters = random.sample(string.ascii_uppercase + string.digits, 10)
+    return "".join(characters[:3]), "".join(characters[3:6]), "".join(characters[6:])
