@@ -1,4 +1,5 @@
 from pollux import encode_pollux, decode_pollux, generate_random_keys, clean_key
+from mcmc import crack_pollux_mcmc
 
 # ask for a key until it is non empty and doesnt overlap with previous keys
 def get_key(prompt, used_chars):
@@ -81,20 +82,41 @@ try:
             elif mode == "D":
                 print("\nPollux Cipher Decoder\n")
 
-                used_chars = set()
-                dashKey = get_key("Enter character replacement for '-' (dashes):", used_chars)
-                dotKey = get_key("Enter character replacement for '.' (dots):", used_chars)
-                spaceKey = get_key("Enter character replacement for ' ' (spaces):", used_chars)
-
-                # decode ciphertext and reprompt if it contains unknown characters or invalid morse
+                print("Do you know the keys (Y/N)?")
                 while True:
-                    cipherText = get_ciphertext()
-                    try:
-                        plainText = decode_pollux(cipherText, dashKey, dotKey, spaceKey)
+                    has_keys = input("> ").strip().upper()
+                    if has_keys in ["Y", "N"]:
+                        if has_keys == "Y":
+                            used_chars = set()
+                            dashKey = get_key("Enter character replacement for '-' (dashes):", used_chars)
+                            dotKey = get_key("Enter character replacement for '.' (dots):", used_chars)
+                            spaceKey = get_key("Enter character replacement for ' ' (spaces):", used_chars)
+
+                            # decode ciphertext and reprompt if it contains unknown characters or invalid morse
+                            while True:
+                                cipherText = get_ciphertext()
+                                try:
+                                    plainText = decode_pollux(cipherText, dashKey, dotKey, spaceKey)
+                                    break
+                                except ValueError as e:
+                                    print(f"Error: {e}")
+                            print(f"Decoded plaintext: {plainText}")
+
+                        elif has_keys == "N":
+                            while True:
+                                cipherText = get_ciphertext()
+                                print("Running MCMC cryptanalysis (this may take a few seconds)...")
+                                try:
+                                    plainText, dashKey, dotKey, spaceKey = crack_pollux_mcmc(cipherText)
+                                    break
+                                except ValueError as e:
+                                    print(f"Error: {e}")
+                            print(f"Estimated Dash key: {dashKey}")
+                            print(f"Estimated Dot key: {dotKey}")
+                            print(f"Estimated Space key: {spaceKey}")
+                            print(f"Decoded plaintext: {plainText}")
                         break
-                    except ValueError as e:
-                        print(f"Error: {e}")
-                print(f"Decoded plaintext: {plainText}")
+                    print("Invalid input.")
             break
         print("Invalid mode.")
 except (KeyboardInterrupt, EOFError):
