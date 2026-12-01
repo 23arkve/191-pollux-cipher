@@ -1,22 +1,40 @@
 from MorseCodePy import encode, decode
-import random
+import random, string
 
 def clean_key(key):
-    # Replace spaces and commas with empty string and convert to list
-    listKey = list(key.replace(' ', '').replace(',',''))
+    # remove spaces, commas, and duplicate characters so every symbol has equal chance
+    listKey = list(dict.fromkeys(key.replace(' ', '').replace(',', '')))
     return listKey
 
 def encode_pollux(plainText, dashKey, dotKey, spaceKey):
-    # Clean keys for dashes, dots, and spaces
+    # clean keys for dashes, dots, and spaces
     dashList = clean_key(dashKey)
     dotList = clean_key(dotKey)
     spaceList = clean_key(spaceKey)
 
-    # 1st Substitution: Encode the plaintext to Morse code
-    morseText = encode(plainText, language='english')
-    morseText = morseText.replace(' ', 'x').replace('/', 'xx')
+    # make sure none of the keys are empty
+    if not dashList or not dotList or not spaceList:
+        raise ValueError("Keys cannot be empty.")
 
-    # 2nd Substitution: Encode the Morse code using keys
+    # make sure no character is shared between keys
+    if (
+        set(dashList) & set(dotList)
+        or set(dashList) & set(spaceList)
+        or set(dotList) & set(spaceList)
+    ):
+        raise ValueError("Keys cannot share the same characters.")
+
+    # 1st substitution: encode the plaintext to morse code
+    morseText = encode(plainText, language='english')
+
+    # catch unsupported characters that morsecodepy turns into '*'
+    if '*' in morseText:
+        raise ValueError("Plaintext contains unsupported characters.")
+
+    # replace word spaces (' / ') first so they become 'xx' instead of 'xxxx'
+    morseText = morseText.replace(' / ', 'xx').replace(' ', 'x')
+
+    # 2nd substitution: encode the morse code using keys
     cipherText = ""
     for char in morseText:
         match char:
@@ -33,3 +51,14 @@ def decode_pollux(cipherText):
 
     plainText = 'test1'
     return plainText
+
+def generate_random_keys():
+    # use uppercase letters and digits, get 36 unique characters
+    characters = random.sample(string.ascii_uppercase + string.digits, 36)
+    # sort them into 3 groups of 12
+    return (
+        "".join(sorted(characters[:12])),
+        "".join(sorted(characters[12:24])),
+        "".join(sorted(characters[24:])),
+    )
+    # these use 36 unique characters w no duplicates
