@@ -35,6 +35,12 @@ def decode_pollux(cipherText):
     return plainText
 
 def generate_random_keys():
-    # use uppercase letters and digits, picking 10 unique characters
-    characters = random.sample(string.ascii_uppercase + string.digits, 10)
-    return "".join(characters[:3]), "".join(characters[3:6]), "".join(characters[6:])
+    # use uppercase letters and digits, get 36 unique characters
+    characters = random.sample(string.ascii_uppercase + string.digits, 36)
+    # sort them into 3 groups of 12
+    return (
+        "".join(sorted(characters[:12])),
+        "".join(sorted(characters[12:24])),
+        "".join(sorted(characters[24:])),
+    )
+    # these use 36 unique characters w no duplicates

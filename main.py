@@ -1,4 +1,4 @@
-from pollux import encode_pollux, decode_pollux
+from pollux import encode_pollux, decode_pollux, generate_random_keys
 
 print("Welcome to the Pollux Cipher Program!\n")
 
@@ -18,8 +18,13 @@ while True:
                 randomize = input("> ").strip().upper()
                 if randomize in ["Y", "N"]:
                     if randomize == "Y":
-                        # TODO: randomize generator
                         print("Randomizing Morse symbols...")
+                        dashKey, dotKey, spaceKey = generate_random_keys()
+                        print(f"Dash key: {dashKey}")
+                        print(f"Dot key: {dotKey}")
+                        print(f"Space key: {spaceKey}")
+                        print("Enter the plaintext to encode:")
+                        plainText = input("> ").strip()
                     elif randomize == "N":
                         print("Enter the plaintext to encode:")
                         plainText = input("> ").strip()
