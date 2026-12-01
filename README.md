@@ -24,7 +24,7 @@ The Pollux Cipher is a fractional substitution cipher based on the Morse telegra
 
 ## Keyless Decoding: MCMC
 
-When decoding without knowing the keys (`D` -> `N`), the program uses a Markov Chain Monte Carlo (Metropolis) algorithm with greedy Morse decoding and an English n-gram scoring model to estimate the keys and plaintext (Kocmánek, 2013).
+When decoding without knowing the keys (`D` -> `N`), the program uses a Markov Chain Monte Carlo (Metropolis) algorithm with greedy Morse decoding and an English n-gram scoring model to estimate the keys and plaintext.
 
 ### Limitations & Requirements for Accurate Results
 
